@@ -1,6 +1,5 @@
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
-import netlify from "@astrojs/netlify";
 import robotsTxt from "astro-robots-txt";
 import UnoCSS from "@unocss/astro";
 import icon from "astro-icon";
@@ -9,8 +8,6 @@ import solidJs from "@astrojs/solid-js";
 import { remarkReadingTime } from "./src/lib/remark-reading-time.mjs";
 
 import svelte from "@astrojs/svelte";
-
-import db from "@astrojs/db";
 
 const envSiteUrl = process.env.SITE_URL ?? "https://gianmarcocavallo.com/";
 const site = envSiteUrl.endsWith("/") ? envSiteUrl : `${envSiteUrl}/`;
@@ -57,6 +54,11 @@ export default defineConfig({
     },
   ],
   site,
+  image: {
+    service: {
+      entrypoint: "astro/assets/services/noop",
+    },
+  },
   integrations: [
     sitemap(),
     robotsTxt({
@@ -69,13 +71,11 @@ export default defineConfig({
     UnoCSS({ injectReset: true }),
     icon(),
     svelte(),
-    db(),
   ],
   markdown: {
     remarkPlugins: [remarkReadingTime],
   },
-  output: "server",
-  adapter: netlify({ middlewareMode: "edge" }),
+  output: "static",
   vite: {
     assetsInclude: "**/*.riv",
   },

@@ -169,7 +169,7 @@ const heartCount = entry.heartCount ?? 0;
     if (hearted.includes(entryId)) button.classList.add("is-active");
   };
 
-  const handleHeartClick = async (button: HTMLButtonElement): Promise<void> => {
+  const handleHeartClick = (button: HTMLButtonElement): void => {
     const article = button.closest<HTMLElement>("article[data-entry-id]");
     const entryId = article?.dataset.entryId;
     if (!entryId) return;
@@ -187,28 +187,6 @@ const heartCount = entry.heartCount ?? 0;
     const optimistic = parseInt(button.dataset.heartCount ?? "0", 10) + 1;
     button.dataset.heartCount = String(optimistic);
     if (countEl) countEl.textContent = String(optimistic);
-
-    try {
-      const response = await fetch("/api/reactions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: parseInt(entryId, 10) }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const updated = (await response.json()) as {
-        heartCount: number | null;
-      };
-      const serverCount = updated.heartCount ?? optimistic;
-      button.dataset.heartCount = String(serverCount);
-      if (countEl) countEl.textContent = String(serverCount);
-    } catch {
-      const rollback = readHearted().filter((id) => id !== entryId);
-      writeHearted(rollback);
-      button.classList.remove("is-active");
-      const fallback = Math.max(0, optimistic - 1);
-      button.dataset.heartCount = String(fallback);
-      if (countEl) countEl.textContent = String(fallback);
-    }
   };
 
   function attachHeartDelegation(): void {
@@ -220,7 +198,7 @@ const heartCount = entry.heartCount ?? 0;
       const button = target?.closest<HTMLButtonElement>("[data-heart-button]");
       if (!button) return;
       clickEvent.preventDefault();
-      void handleHeartClick(button);
+      handleHeartClick(button);
     });
   }
 
