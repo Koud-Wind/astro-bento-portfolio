@@ -1,7 +1,10 @@
 ---
 import "../style.css";
+import { ClientRouter } from "astro:transitions";
 import { LINKS } from "../lib/constants";
 import { SITE } from "../site-config";
+import GridTransition from "../components/GridTransition.astro";
+import StylePanel from "../components/StylePanel.astro";
 
 interface Props {
   title: string;
@@ -9,9 +12,11 @@ interface Props {
   page?: "travel" | "blog";
   slug?: string | undefined;
   pubDate?: string;
+  hideSoundToggle?: boolean;
+  hideCal?: boolean;
 }
 
-const { title, description, page, pubDate } = Astro.props;
+const { title, description, page, pubDate, hideSoundToggle, hideCal } = Astro.props;
 const image = `${Astro.url.origin}/og-image.png`;
 
 const schema =
@@ -21,10 +26,19 @@ const schema =
         "@type": "Person",
         name: SITE.author.fullName,
         url: Astro.url.origin,
-        sameAs: [LINKS.linkedin, LINKS.github],
+        sameAs: [LINKS.linkedin, LINKS.github, LINKS.dribbble, LINKS.behance],
         image: `${Astro.url.origin}/og-image.png`,
         jobTitle: SITE.author.jobTitle,
-        knowsAbout: ["JavaScript", "React", "Astro", "Solid.js", "Svelte", "Node.js", "User Experience", "Web Development"],
+        knowsAbout: [
+          "JavaScript",
+          "React",
+          "Astro",
+          "Solid.js",
+          "Svelte",
+          "Node.js",
+          "User Experience",
+          "Web Development",
+        ],
         worksFor: {
           "@type": "Organization",
           name: "Self-Employed",
@@ -76,8 +90,18 @@ const schema =
 >
   <head>
     <meta charset="UTF-8" />
-    <meta content="width=device-width" name="viewport" />
-    <link href="/favicon.ico" rel="icon" type="image/x-icon" />
+    <ClientRouter />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png"
+    />
+    <meta name="apple-mobile-web-app-title" content="Gianmarco Cavallo" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta content={Astro.generator} name="generator" />
     <title>{title}</title>
     <meta content={description} name="description" />
@@ -88,7 +112,10 @@ const schema =
       name="keywords"
       content={`full stack developer, web developer, React, Astro, Solid.js, Svelte, freelance developer, ${SITE.location.countryName}, UX, animations, micro-interactions`}
     />
-    <meta content="website" property="og:type" />
+    <meta
+      content={page === "blog" ? "article" : "website"}
+      property="og:type"
+    />
     <meta content={title} property="og:title" />
     <meta content={description} property="og:description" />
     <meta content={Astro.url.origin} property="og:url" />
@@ -100,6 +127,8 @@ const schema =
     />
     <meta property="og:image:alt" content={description} />
     <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta content="summary_large_image" name="twitter:card" />
     <meta content={title} name="twitter:title" />
     <meta content={description} name="twitter:description" />
@@ -108,8 +137,6 @@ const schema =
       content={image || `${Astro.url.origin}/og-image.png`}
       name="twitter:image"
     />
-
-    <link href="https://cdn.fontshare.com" rel="preconnect" />
 
     <link href={Astro.url.href} rel="canonical" />
     <script
@@ -121,14 +148,15 @@ const schema =
       defer
       is:inline
       src="https://cloud.umami.is/script.js"
-      data-website-id={import.meta.env.UMAMI_WEBSITE_ID}></script>
+      data-website-id={import.meta.env.UMAMI_WEBSITE_ID}
+      data-domains="gianmarcocavallo.com"></script>
     <script
       src="https://analytics.ahrefs.com/analytics.js"
       data-key={import.meta.env.AHREFS_ANALYTICS_KEY}
       async></script>
 
     <!-- Cal element-click embed code begins -->
-    <script is:inline type="text/javascript">
+    {!hideCal && <script is:inline type="text/javascript">
       (function (C, A, L) {
         let p = function (a, ar) {
           a.q.push(ar);
@@ -168,33 +196,176 @@ const schema =
 
       Cal("init", calNamespace, { origin: calOrigin });
 
-      // Important: Please add the following attributes to the element that should trigger the calendar to open upon clicking.
-      // `data-cal-link="ladvace/15min"`
-      // data-cal-namespace="15min"
-      // `data-cal-config='{"layout":"month_view"}'`
-
       Cal.ns[calNamespace]("ui", {
         styles: { branding: { brandColor: "#000000" } },
         hideEventTypeDetails: false,
         layout: "month_view",
       });
-    </script>
+    </script>}
     <!-- Cal element-click embed code ends -->
   </head>
   <body class="bg-darkslate-700 flex flex-col justify-center items-center">
+    <GridTransition />
     <slot name="loader" />
     <slot />
+    {
+      !hideSoundToggle && (
+        <div class="fixed bottom-4 right-4 md:bottom-6 z-50 flex flex-col items-center gap-2">
+          <StylePanel />
+          <button
+            id="sound-toggle"
+            aria-label="Toggle sound"
+            title="Toggle sound"
+            class="w-9 h-9 flex items-center justify-center rounded-lg bg-darkslate-500 border border-darkslate-400 hover:border-primary-500 transition-all duration-200 text-white shadow-lg"
+          >
+            <svg
+              id="sound-icon-on"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <svg
+              id="sound-icon-off"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="hidden"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+        </div>
+      )
+    }
   </body>
 </html>
 
 <script>
-  if (typeof document !== "undefined") {
-    document.addEventListener("DOMContentLoaded", () => {
-      const theme = localStorage.getItem("theme");
+  let audioCtx: AudioContext | null = null;
+  let soundEnabled = localStorage.getItem("soundEnabled") !== "false";
 
+  function getAudioCtx(): AudioContext {
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playCardHover() {
+    if (!soundEnabled) return;
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1100, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(500, ctx.currentTime + 0.018);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.018);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.018);
+  }
+
+  function updateToggleIcon() {
+    document
+      .getElementById("sound-icon-on")
+      ?.classList.toggle("hidden", !soundEnabled);
+    document
+      .getElementById("sound-icon-off")
+      ?.classList.toggle("hidden", soundEnabled);
+  }
+
+  function attachCardSounds() {
+    document.querySelectorAll<HTMLElement>(".card").forEach((card) => {
+      card.removeEventListener("mouseenter", playCardHover);
+      card.addEventListener("mouseenter", playCardHover);
+    });
+
+    document.getElementById("sound-toggle")?.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("soundEnabled", String(soundEnabled));
+      updateToggleIcon();
+    });
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    soundEnabled = localStorage.getItem("soundEnabled") !== "false";
+    updateToggleIcon();
+    attachCardSounds();
+  });
+
+  console.log(
+    "%c\n" +
+      "  .-. (  ) .-.   .-. (  ) .-.   .-.\n" +
+      " (* *)( ** )* *) (* *)( ** )(* *) (* *)\n" +
+      "  `-'  `--' `-'   `-'  `--' `-'   `-'\n" +
+      "   |    |    |     |    |    |     |\n" +
+      "   |    |    |     |    |    |     |\n" +
+      "---+----+----+-----+----+----+-----+---\n" +
+      " ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n" +
+      "   ~    ~    ~     ~    ~    ~     ~\n",
+    "color:var(--primary-500);font-family:monospace;font-size:11px;line-height:1.5;",
+  );
+  console.log(
+    "%cMate, what are you looking for here? 😄",
+    "color:var(--primary-400);font-size:15px;font-weight:bold;",
+  );
+  console.log(
+    "%cJust send me a message, I'd love to connect.\n",
+    "color:var(--darkslate-200);font-size:12px;",
+  );
+  console.log(
+    "%c💼  linkedin.com/in/gianmarco-cavallo\n📧  contact@gianmarcocavallo.com",
+    "color:var(--primary-300);font-size:12px;line-height:2;",
+  );
+</script>
+
+<script>
+  import {
+    PORTFOLIO_HAS_VISITED_NON_HOME_KEY,
+    PORTFOLIO_LAST_PATH_KEY,
+    normalizePathname,
+  } from "../lib/nav-path";
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("astro:page-load", () => {
+      const theme = localStorage.getItem("theme");
       if (theme && theme !== "default") {
         document.body.classList.add(theme);
       }
+
+      const loader = document.querySelector(".loader");
+      if (loader instanceof HTMLElement) {
+        loader.style.opacity = "0";
+        loader.style.pointerEvents = "none";
+      }
+
+      const path = normalizePathname(window.location.pathname);
+      if (path !== "/") {
+        sessionStorage.setItem(PORTFOLIO_HAS_VISITED_NON_HOME_KEY, "1");
+      }
+
+      queueMicrotask(() => {
+        sessionStorage.setItem(PORTFOLIO_LAST_PATH_KEY, path);
+      });
     });
   }
 </script>
@@ -220,5 +391,13 @@ const schema =
 
   b {
     font-weight: 700 !important;
+  }
+
+  @supports (view-transition-name: none) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 320ms;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 </style>

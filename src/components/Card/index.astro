@@ -13,6 +13,8 @@ interface Props {
   width?: string;
   padding?: string;
   bgColor?: string;
+  arrowCorner?: boolean;
+  prefetch?: "hover" | "viewport" | "load" | "tap";
 }
 
 const {
@@ -25,6 +27,8 @@ const {
   height,
   padding,
   bgColor,
+  arrowCorner,
+  prefetch,
 } = Astro.props;
 ---
 
@@ -35,11 +39,16 @@ const {
     colSpan || "md:col-span-2"
   } ${rowSpan || ""} ${padding || "p-6"}`}
 >
+  <slot name="background" />
   {
     href ? (
-      <a class={`h-full w-full ${colorText || ""}`} href={href}>
+      <a
+        class={`h-full w-full flex flex-col justify-start relative ${colorText || ""}`}
+        href={href}
+        data-astro-prefetch={prefetch}
+      >
         <Icon
-          class="h-6 float-right group-hover:text-primary-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform ease-in-out duration-100 z-20"
+          class={`h-5 w-5 absolute right-0 group-hover:text-primary-500 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform ease-in-out duration-100 z-20 flex-shrink-0 ${arrowCorner ? "top-0" : "inset-y-0 my-auto"}`}
           name="ri:arrow-right-up-line"
         />
         <Content body={body} title={title}>

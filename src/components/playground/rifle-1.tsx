@@ -1,73 +1,96 @@
-import * as rive from "@rive-app/canvas";
-import rifleAnimation from "../../riveAnimations/rifle.riv";
+import * as riveCanvasModule from "@rive-app/canvas";
+import type { StateMachineInput } from "@rive-app/canvas";
 import { createSignal, onCleanup, onMount } from "solid-js";
 
-const Illustrations = () => {
-  let canvas: HTMLCanvasElement | undefined;
-  const [riveRef, setRiveRef] = createSignal<rive.Rive | undefined>();
-  const [keepShootingInput, setKeepShootingInput] = createSignal<
-    rive.StateMachineInput | undefined
-  >();
-  // Signals for canvas dimensions
-  const [canvasWidth, setCanvasWidth] = createSignal(950);
-  const [canvasHeight, setCanvasHeight] = createSignal(540);
+const riveCjsExports = riveCanvasModule as Record<string, unknown> & {
+  default?: Record<string, unknown>;
+};
+const { Rive, Layout, Fit, Alignment } = (
+  riveCjsExports.default?.Rive ? riveCjsExports.default : riveCjsExports
+) as typeof import("@rive-app/canvas");
 
-  const updateCanvasSize = () => {
-    const screenWidth = window.innerWidth;
-    // Assuming you want the canvas to take up most of the screen width but maintain its aspect ratio
-    const newCanvasWidth = Math.min(screenWidth * 0.9, 950); // Cap at original width or 90% of screen width
-    const aspectRatio = 950 / 540;
-    const newCanvasHeight = newCanvasWidth / aspectRatio;
-    setCanvasWidth(newCanvasWidth);
-    setCanvasHeight(newCanvasHeight);
-  };
+const rifleDesignAspectRatio = 950 / 540;
+
+export default function Rifle1(props: { rivUrl: string }) {
+  const [canvasElement, setCanvasElement] =
+    createSignal<HTMLCanvasElement | null>(null);
+  const [drawWidth, setDrawWidth] = createSignal(950);
+  const [loadMessage, setLoadMessage] = createSignal<string | null>(null);
 
   onMount(() => {
-    updateCanvasSize(); // Initial size update
-    window.addEventListener("resize", updateCanvasSize); // Update on resize
-
+    let riveInstance: InstanceType<typeof Rive> | undefined;
+    let keepShootingInput: StateMachineInput | undefined;
+    let syncCheckboxToRiveInput: (() => void) | undefined;
     const keepShootingCheckbox = document.getElementById(
-      "keep-shooting"
-    ) as HTMLInputElement;
+      "keep-shooting",
+    ) as HTMLInputElement | null;
 
-    const handleOnChange = () => {
-      const input = keepShootingInput();
-      if (input) {
-        input.value = keepShootingCheckbox.checked;
-      }
+    const handleWindowResize = () => {
+      setDrawWidth(Math.min(innerWidth * 0.9, 950));
+      riveInstance?.resizeDrawingSurfaceToCanvas();
     };
 
-    if (canvas && rifleAnimation) {
-      const r = new rive.Rive({
-        src: rifleAnimation,
-        autoplay: true,
-        canvas: canvas,
-        stateMachines: ["rifle"],
-        onLoad: () => {
-          r.resizeDrawingSurfaceToCanvas();
-          setRiveRef(r);
-          const inputs = r.stateMachineInputs("rifle");
-          const keep_shooting = inputs?.find((i) => i.name === "keep_shooting");
-          if (keep_shooting) {
-            setKeepShootingInput(keep_shooting);
-          }
-
-          if (keepShootingCheckbox) {
-            keepShootingCheckbox.addEventListener("change", handleOnChange);
-          }
-        },
-      });
+    const { rivUrl } = props;
+    if (!rivUrl) {
+      setLoadMessage("Missing animation URL.");
+      return;
     }
 
+    queueMicrotask(() => {
+      const canvas = canvasElement();
+      if (!canvas) {
+        setLoadMessage("Canvas not ready.");
+        return;
+      }
+      try {
+        syncCheckboxToRiveInput = () => {
+          if (keepShootingInput && keepShootingCheckbox) {
+            keepShootingInput.value = keepShootingCheckbox.checked;
+          }
+        };
+        riveInstance = new Rive({
+          src: rivUrl,
+          canvas,
+          stateMachines: "rifle",
+          autoplay: true,
+          layout: new Layout({ fit: Fit.Contain, alignment: Alignment.Center }),
+          onLoad: () => {
+            riveInstance?.resizeDrawingSurfaceToCanvas();
+            setLoadMessage("");
+            keepShootingInput = riveInstance
+              ?.stateMachineInputs("rifle")
+              ?.find(
+                (input: StateMachineInput) => input.name === "keep_shooting",
+              );
+            if (keepShootingCheckbox && syncCheckboxToRiveInput) {
+              keepShootingCheckbox.addEventListener(
+                "change",
+                syncCheckboxToRiveInput,
+              );
+            }
+          },
+          onLoadError: () => setLoadMessage("Could not load the Rive file."),
+        });
+      } catch (error) {
+        setLoadMessage(
+          error instanceof Error ? error.message : "Failed to load",
+        );
+      }
+    });
+
+    window.addEventListener("resize", handleWindowResize);
+    handleWindowResize();
+
     onCleanup(() => {
-      window.removeEventListener("resize", updateCanvasSize);
-      if (riveRef()) {
-        riveRef()?.stopRendering();
-        riveRef()?.cleanup();
+      window.removeEventListener("resize", handleWindowResize);
+      if (keepShootingCheckbox && syncCheckboxToRiveInput) {
+        keepShootingCheckbox.removeEventListener(
+          "change",
+          syncCheckboxToRiveInput,
+        );
       }
-      if (keepShootingCheckbox) {
-        keepShootingCheckbox.removeEventListener("change", handleOnChange);
-      }
+      riveInstance?.stopRendering();
+      riveInstance?.cleanup();
     });
   });
 
@@ -82,31 +105,40 @@ const Illustrations = () => {
         <span class="font-bold">R</span> to reload
       </p>
 
+      {loadMessage() === null ? (
+        <p class="text-neutral-400 text-sm mb-2" aria-live="polite">
+          Loading animation…
+        </p>
+      ) : null}
+      {loadMessage() && loadMessage()!.length > 0 ? (
+        <p class="text-red-400 text-sm mb-2" role="alert">
+          {loadMessage()!}
+        </p>
+      ) : null}
+
       <div class="flex flex-col relative">
-        <div class="flex gap-2 items-center justify-center absolute top-10 left-10">
+        <div class="flex gap-2 items-center justify-center absolute top-10 left-10 z-10">
           <input
             type="checkbox"
             id="keep-shooting"
             name="continuous-shooting"
           />
-          <label for="continuous-shooting">Continuous Shooting</label>
+          <label for="keep-shooting">Continuous Shooting</label>
         </div>
-        <div>
+        <div
+          class={loadMessage() === null ? "opacity-40 pointer-events-none" : ""}
+        >
           <canvas
-            ref={(el) => {
-              canvas = el;
-            }}
-            width={canvasWidth()}
-            height={canvasHeight()}
+            ref={setCanvasElement}
+            width={drawWidth()}
+            height={drawWidth() / rifleDesignAspectRatio}
             style={{
-              width: `${canvasWidth()}px`,
-              height: `${canvasHeight()}px`,
+              width: `${drawWidth()}px`,
+              height: `${drawWidth() / rifleDesignAspectRatio}px`,
             }}
           />
         </div>
       </div>
     </div>
   );
-};
-
-export default Illustrations;
+}

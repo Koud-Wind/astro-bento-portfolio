@@ -20,21 +20,26 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
         <h6 class="text-sm font-light m-0 text-darkslate-300">welcome</h6>
 
         <p class="sr-only">
-          Hi, I'm {SITE.author.fullName}, a software developer with strong focus on
-          the user experience, animations, micro interactions and SEO. Feel
-          free to reach out to me if you have any project in mind, want to
-          collaborate, or just want to say hello.
+          Hi, I'm {SITE.author.fullName}, a full-stack developer
+          (frontend-leaning) with a good eye for design. I've worked across
+          startups, consultancy agencies and corporate companies, often as the
+          bridge between designers and engineers. If you have a project in mind,
+          want to collaborate, or just want to say hello, I'd love to hear from
+          you.
         </p>
         <p aria-hidden="true" class="m-0 font-light text-md">
           <span>
-            Hi, I'm <b class="font-bold">{SITE.author.fullName}</b>, a software
-            developer with strong focus on the user experience, animations,
-            micro interactions and SEO.
+            Hi, I'm <b class="font-bold">{SITE.author.fullName}</b>, a
+            full-stack developer (frontend-leaning) with a good eye for design.
           </span>
           <br />
           <span class="block mt-2">
-            Feel free to reach out to me if you have any project in mind, want
-            to collaborate, or just want to say hello.
+            I've worked across startups, consultancy agencies and corporate
+            companies, often as the bridge between designers and engineers.
+          </span>
+          <span class="block mt-2">
+            If you have a project in mind, want to collaborate, or just want to
+            say hello, I'd love to hear from you.
           </span>
         </p>
       </div>
@@ -60,11 +65,15 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
               >
             </Button>
           </a>
-          <a href={LINKS.dribble} aria-label="dribble profile" target="_blank">
-            <Button aria-label="dribble profile">
+          <a
+            href={LINKS.dribbble}
+            aria-label="dribbble profile"
+            target="_blank"
+          >
+            <Button aria-label="dribbble profile">
               <Icon name="ri:dribbble-fill" />
-              <span class="sr-only" data-umami-event="Dribble button"
-                >Dribble Profile</span
+              <span class="sr-only" data-umami-event="Dribbble button"
+                >Dribbble Profile</span
               >
             </Button>
           </a>
@@ -77,10 +86,7 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
             </Button>
           </Tooltip>
         </div>
-        <Button
-          aria-label="book a call"
-          data-cal-link={SITE.cal.username}
-        >
+        <Button aria-label="book a call" data-cal-link={SITE.cal.username}>
           <span
             data-umami-event="Book a call"
             data-cal-link={SITE.cal.username}
@@ -101,6 +107,7 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
       class="w-auto max-h-[300px] select-none absolute right-[-110px] bottom-[-20px] z-[-1] opacity-50 md:opacity-100 md:relative md:right-auto md:bottom-auto md:z-auto pointer-events-none"
       alt={`memoji of ${SITE.author.firstName}`}
       loading="eager"
+      fetchpriority="high"
     />
   </div>
 </Card>
@@ -110,7 +117,7 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
 
   function updateMemojiImage() {
     const avatarImg = document.getElementById(
-      "memoji-avatar"
+      "memoji-avatar",
     ) as HTMLImageElement;
     if (!avatarImg) return;
 
@@ -139,18 +146,8 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
         duration: 3,
         repeat: Infinity,
         ease: "easeInOut",
-      }
+      },
     );
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      updateMemojiImage();
-      initLevitatingAnimation();
-    });
-  } else {
-    updateMemojiImage();
-    initLevitatingAnimation();
   }
 
   const observer = new MutationObserver((mutations) => {
@@ -164,20 +161,15 @@ import MemojiAvatarYellow from "../assets/me-yellow.webp";
     });
   });
 
-  if (document.body) {
+  document.addEventListener("astro:page-load", () => {
+    updateMemojiImage();
+    initLevitatingAnimation();
     observer.observe(document.body, {
       attributes: true,
       attributeFilter: ["class"],
     });
-  } else {
-    document.addEventListener("DOMContentLoaded", () => {
-      observer.observe(document.body, {
-        attributes: true,
-        attributeFilter: ["class"],
-      });
-      updateMemojiImage();
-    });
-  }
+  });
 
+  document.addEventListener("astro:before-swap", () => observer.disconnect());
   document.addEventListener("themechange", updateMemojiImage);
 </script>
