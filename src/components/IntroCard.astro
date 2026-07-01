@@ -91,22 +91,76 @@ import MemojiAvatarDefault from "../assets/me.png";
         </Button>
       </div>
     </div>
-    <Image
-      id="memoji-avatar"
-      quality="max"
-      src={MemojiAvatarDefault}
-      data-theme-default={MemojiAvatarDefault.src}
-      data-theme-yellow-theme={MemojiAvatarDefault.src}
-      data-theme-blue-theme={MemojiAvatarDefault.src}
-      data-theme-green-theme={MemojiAvatarDefault.src}
-      data-theme-purple-theme={MemojiAvatarDefault.src}
-      class="w-auto max-h-[300px] select-none absolute right-[-110px] bottom-[-20px] z-[-1] opacity-50 translate-y-[20px] md:opacity-100 md:relative md:right-auto md:bottom-auto md:z-auto pointer-events-none"
-      alt={`memoji of ${SITE.author.firstName}`}
-      loading="eager"
-      fetchpriority="high"
-    />
+    <div
+      class="memoji-avatar-frame right-[-110px] bottom-[-20px] z-[-1] opacity-50 translate-y-[20px] md:opacity-100 md:relative md:right-auto md:bottom-auto md:z-auto pointer-events-none"
+    >
+      <Image
+        id="memoji-avatar"
+        quality="max"
+        src={MemojiAvatarDefault}
+        data-theme-default={MemojiAvatarDefault.src}
+        data-theme-yellow-theme={MemojiAvatarDefault.src}
+        data-theme-blue-theme={MemojiAvatarDefault.src}
+        data-theme-green-theme={MemojiAvatarDefault.src}
+        data-theme-purple-theme={MemojiAvatarDefault.src}
+        class="memoji-avatar-image select-none"
+        alt={`memoji of ${SITE.author.firstName}`}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
   </div>
 </Card>
+
+<style>
+  .memoji-avatar-frame {
+    --memoji-avatar-surface: var(--darkslate-500);
+    --memoji-avatar-ring: color-mix(
+      in srgb,
+      var(--memoji-avatar-surface) 82%,
+      white
+    );
+
+    width: 300px;
+    height: 300px;
+    flex: 0 0 300px;
+    border-radius: 50%;
+    overflow: hidden;
+    outline: 1.5px solid var(--memoji-avatar-ring);
+    outline-offset: 6px;
+    background: var(--memoji-avatar-surface);
+  }
+
+  :global(.style-glass) .memoji-avatar-frame {
+    --memoji-avatar-surface: rgba(12, 20, 40, 0.4);
+    --memoji-avatar-ring: rgba(255, 255, 255, 0.18);
+  }
+
+  :global(.style-sharp) .memoji-avatar-frame {
+    --memoji-avatar-surface: #111111;
+  }
+
+  :global(.style-neon) .memoji-avatar-frame {
+    --memoji-avatar-surface: #080c14;
+  }
+
+  :global(.style-paper) .memoji-avatar-frame {
+    --memoji-avatar-surface: #faf7f2;
+    --memoji-avatar-ring: color-mix(
+      in srgb,
+      var(--memoji-avatar-surface) 82%,
+      #1a1208
+    );
+  }
+
+  .memoji-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+</style>
 
 <script>
   function updateMemojiImage() {
