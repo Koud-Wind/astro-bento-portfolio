@@ -7,7 +7,7 @@ export const SITE = {
     lastName: "",
     fullName: "Koud_Wind",
     shortName: "Koud",
-    jobTitle: "",
+    jobTitle: "Blog",
     twitterHandle: "koud_wind", // without "@"
   },
   location: {

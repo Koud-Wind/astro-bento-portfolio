@@ -1,31 +1,118 @@
 ---
-import { formatDate } from "../../lib/helpers";
+import { SITE } from "../../site-config";
+import { Icon } from "astro-icon/components";
+import Card from "../../components/Card/index.astro";
 
 interface Props {
   title: string;
-  date: Date;
+  description: string;
+  pubDate: Date;
   id: string;
+  minutesRead: number;
+  imageSrc: string;
+  imageAlt?: string;
+  authorAvatarSrc: string;
 }
 
-const { title, date, id } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  id,
+  minutesRead,
+  imageSrc,
+  imageAlt,
+  authorAvatarSrc,
+} = Astro.props;
+
+const href = `/blog/${id}`;
+const cardTitleId = `post-card-${id.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+const formattedPubDate = `${pubDate.getFullYear()}-${pubDate.getMonth() + 1}-${pubDate.getDate()}`;
 ---
 
-<li
-  class="list-none w-full text-neutral-100 hover:text-neutral-400 ease-in-out transition-colors border-b-neutral-400 border-dashed border-b-1 my-2"
+<Card
+  aria-labelledby={cardTitleId}
+  height="h-auto"
+  colSpan="col-span-2 md:col-span-1"
+  padding="p-0"
 >
-  <a
-    class="text-sm md:text-base decoration-none flex justify-between"
-    href={`/blog/${id}`}
+  <div
+    class="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-darkslate-400 to-darkslate-700"
   >
-    <p class="inline-block whitespace-nowrap">
-      {title}
-    </p>
-    <time
-      class="text-right tabular-nums"
-      data-date={date.toISOString()}
-      datetime={date.toISOString()}
+    <a href={href} class="block h-full w-full" aria-label={title}>
+      <img
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        src={imageSrc}
+        alt={imageAlt || `${title} cover image`}
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+    <div
+      class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
     >
-      {formatDate(date)}
-    </time>
-  </a>
-</li>
+    </div>
+  </div>
+
+  <div class="flex flex-1 flex-col gap-4 p-6 md:p-8">
+    <h2
+      id={cardTitleId}
+      class="m-0 text-xl font-bold leading-tight tracking-normal text-darkslate-50 transition-colors duration-200 group-hover:text-primary-400"
+    >
+      <a href={href} class="decoration-none hover:underline">
+        {title}
+      </a>
+    </h2>
+
+    <p class="blog-card-summary m-0 text-base leading-relaxed text-darkslate-300">
+      {description}
+    </p>
+
+    <div class="mt-auto border-t border-darkslate-400/70 pt-3">
+      <div
+        class="mb-3 flex flex-wrap items-center gap-3 text-xs text-darkslate-300"
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <img
+            class="h-6 w-6 rounded-full object-cover"
+            src={authorAvatarSrc}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="max-w-[9rem] truncate text-sm">{SITE.author.fullName}</span>
+        </div>
+        <span class="opacity-40">•</span>
+        <time
+          class="whitespace-nowrap tabular-nums"
+          data-date={pubDate.toISOString()}
+          datetime={pubDate.toISOString()}
+        >
+          {formattedPubDate}
+        </time>
+        <span class="opacity-40">•</span>
+        <span class="whitespace-nowrap">{minutesRead} min read</span>
+      </div>
+
+      <a
+        href={href}
+        class="flex w-full items-center gap-2 border-t border-darkslate-400/70 pt-3 text-sm font-medium text-primary-400 decoration-none transition-colors duration-200"
+      >
+        <span>Read more</span>
+        <Icon
+          name="ri:arrow-right-line"
+          class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+        />
+      </a>
+    </div>
+  </div>
+</Card>
+
+<style>
+  .blog-card-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+</style>

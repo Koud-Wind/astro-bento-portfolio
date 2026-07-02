@@ -1,8 +1,39 @@
 ---
+import { getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import LoaderAnimation from "../../components/LoaderAnimation.astro";
 import BackLink from "../../components/BackLink.astro";
+import PostRow from "../../components/Blog/PostRow.astro";
 import { SITE } from "../../site-config";
+import AuthorAvatar from "../../assets/me.png";
+import AllInMapScreenshot from "../../assets/allinmap_screenshot.png";
+import LandscapeOne from "../../assets/illustrations/landscape_1.webp";
+import RemoteControl from "../../assets/illustrations/remote_control.webp";
+import StockMarketUp from "../../assets/illustrations/stock_market_up.webp";
+
+type BlogExtras = {
+  draft?: boolean;
+};
+
+const estimateReadingMinutes = (body: string): number => {
+  const words = body.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 200));
+};
+
+const coverImages = [
+  AllInMapScreenshot,
+  LandscapeOne,
+  RemoteControl,
+  StockMarketUp,
+];
+
+const posts = (await getCollection("blog"))
+  .filter((post) => !(post.data as BlogExtras).draft)
+  .sort(
+    (a, b) =>
+      new Date(b.data.pubDate!).getTime() -
+      new Date(a.data.pubDate!).getTime(),
+  );
 ---
 
 <LoaderAnimation />
@@ -12,12 +43,44 @@ import { SITE } from "../../site-config";
   title={`${SITE.author.fullName} - Blog`}
 >
   <main
-    class="w-screen h-screen flex flex-col justify-start items-start max-w-3xl mx-auto p-8"
+    class="w-screen flex flex-col justify-start items-start max-w-5xl mx-auto p-8"
   >
-    <BackLink href="/" class="mb-8" />
-    <h1 class="text-4xl font-bold mb-4 text-neutral-100">Posts</h1>
-    <p class="text-darkslate-300 text-sm">
-      Nothing to say right now... check back later (or don't, no pressure 🙃)
+    <BackLink href="/" class="mb-10" />
+
+    <h1 class="text-4xl font-bold mb-4 text-neutral-100">
+      Blog
+    </h1>
+    <p class="text-darkslate-300 text-sm mb-10">
+      Thoughts on web development, tech, and more.
     </p>
+    <div>
+      {
+        posts.length > 0 && (
+          <div class="grid gap-10 md:grid-cols-2 lg:gap-10">
+            {posts.map((post, index) => {
+              const cover = coverImages[index % coverImages.length];
+
+              return (
+                <PostRow
+                  title={post.data.title}
+                  description={post.data.description || ""}
+                  pubDate={post.data.pubDate!}
+                  id={post.id}
+                  minutesRead={estimateReadingMinutes(post.body)}
+                  imageSrc={cover.src}
+                  imageAlt={`${post.data.title} cover image`}
+                  authorAvatarSrc={AuthorAvatar.src}
+                />
+              );
+            })}
+          </div>
+        )
+      }
+      {posts.length === 0 && (
+        <p class="text-center text-sm text-darkslate-300">
+          Nothing to say right now... check back later.
+        </p>
+      )}
+    </div>
   </main>
 </Layout>
